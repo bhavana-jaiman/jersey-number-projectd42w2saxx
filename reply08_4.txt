@@ -1,0 +1,30 @@
+Hi [Name],
+
+We have an updated jersey number checkpoint and would like to confirm that it performs the same on your side before we hand it over.
+
+What changed (training only)
+- Wider training crops: during training, the crop around the player is now widened at random so the number appears at the same relative size and position as in your body boxes. Before, training used a tight box around the number, so the digits looked larger than in your test images.
+- Extra 3-digit samples: 2,500 extra 3-digit samples per epoch are built from real 2-digit training crops by copying one of the two real digits next to the number. They use only our training images.
+- Nothing changed in the model, its size or its cost. FLOPs stay at 25.14M, within the 27.1M limit.
+- The inference and test pipeline is unchanged. Your body boxes are used exactly as before.
+- The network input is 96x96 in training and at test time. We checked the actual tensor shape fed to the network in both.
+
+Results on our side (Testing_WithEmptyJersey, 2,386 images, JerseyTesting_WithState.py)
+- 2-digit accuracy: 82.60% (previous reference checkpoint: 75.07%)
+- State accuracy, overall: 88.81%
+- State0 (empty jersey): 82.00%
+- State1 (1-2 digit): 90.50%
+- State2 (3+ digit): 83.01%
+
+One point we want to be open about
+- The size and position ranges used for the widened crops were measured from the annotations of your test set (number height relative to body box, aspect ratio and number position). Because of this, our score on that set may be higher than what you would see on completely new data.
+
+What we would like from you
+1. Please run the attached checkpoint with your standard test script on your own data, ideally a set that was not shared with us, and tell us the per-class accuracies you get.
+2. Please confirm that these training-side changes are acceptable for the delivery.
+3. If possible, share a small set of labelled images from the sessions where we see most errors (for example 201810 and 201812), so we can check that the improvement holds there.
+
+The checkpoint and the exact command to reproduce our numbers are attached.
+
+Thank you,
+[Your name]
