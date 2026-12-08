@@ -1,0 +1,11 @@
+Hi Ying San,
+
+Thank you for checking.We compared your model with ours and found a likely reason for the difference.
+In our checkpoint, the state head is named "classifier_state". In the model you posted, it is named "classificier_state" (with an extra "i"). 
+If the checkpoint is loaded with strict=False, the state head weights are skipped without any error, and the state head stays at random weights. This would change the state results and everything that depends on them.
+
+To help us find the difference, could you please tell us:
+1. When you load the checkpoint, does it print any missing keys, unexpected keys or size mismatch?
+3. What accuracy numbers did you get?
+Could you please:
+1. Load the checkpoint with strict=True, or print the missing and unexpected keys.
