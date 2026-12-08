@@ -1,0 +1,5 @@
+Hi Ying San,
+
+Thank you for testing again. Your state1 (90.50) and state2 (83.01) are exactly the same as ours, so the model, the checkpoint and the image preprocessing are the same on both sides.
+
+Only the 2-digit accuracy is different (yours 46.33%, ours 82.60%), so we think the difference is in how the 2-digit accuracy is calculated. We are checking our side now.
