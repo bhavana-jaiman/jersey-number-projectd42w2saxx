@@ -1,0 +1,5 @@
+Hi, we found why your 2-digit accuracy is different from ours.
+
+For 1-digit jerseys the target is [-100, digit], so only digit 2 should be compared (digit 1 is ignored). It looks like your script is also comparing digit 1 for these jerseys, so they are counted as wrong. As we discussed in the PPT in our earlier weekly discussion, this is how the digit accuracy is defined.
+
+Could you please check this in your script and let us know if you can make this change? After that you should get about 82.6%, same as ours.
