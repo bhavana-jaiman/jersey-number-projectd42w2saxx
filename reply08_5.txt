@@ -1,0 +1,14 @@
+Hi, Ying Hongda San,
+Thank you for the reply and no problem. Understood about state2 (3+ digits): only the state head is used, and the digit heads are not counted in the 2-digit accuracy.
+
+Before we change anything and retrain, please tell us the exact target values you are using for the two digit heads, so we train with the same values:
+
+1. 1-digit jersey (for example 7): digit 1 = ?, digit 2 = ?  (is it [7, 10]?)
+2. 2-digit jersey (for example 48): digit 1 = ?, digit 2 = ?  (is it [4, 8]?)
+3. 2-digit jersey with zero (for example 01): digit 1 = ?, digit 2 = ?
+4. Empty jersey (state0): digit 1 = ?, digit 2 = ?
+5. 3+ digit jersey (state2): digit 1 = ?, digit 2 = ?
+
+Also, where do you use -100: only for the cases that should be ignored, and is it the same in the dataset labels?
+
+It would help if you can share the part of your script where the labels are built and where the 2-digit accuracy is counted. We will start training only after your confirmation.
