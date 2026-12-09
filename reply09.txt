@@ -1,0 +1,11 @@
+Hi Ying Hongda San,
+
+Thank you for evaluating the model. Your 2 digit result (81.025978) matches ours (81.03), so the new target format is consistent on both sides.
+
+I have attached our figure results. One change you may notice is the Digit_1 scale plot (Accuracy vs. Digit Scale, Digit_1). After changing the targets to [digit, 10], Digit_1 now also includes the 1-digit jerseys, which were ignored before. They appear as one extra bin at the low end (1-6, 1265 samples, equal to the number of 1-digit jerseys), so the scale axis starts from 1 instead of about 7. We believe this is the reason, and the test script differs from the original only in the 1-digit target line.
+
+Could you please share your Digit_1 scale plot as well? We would like to compare it with ours and check that the axis and sample counts look the same on your side.
+
+I will also send the test_clean and test_hard results shortly.
+
+Thank you.
