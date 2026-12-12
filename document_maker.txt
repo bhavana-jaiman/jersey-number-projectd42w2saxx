@@ -1,0 +1,112 @@
+mkdir -p ~/workspace_final/release_tools && cat > ~/workspace_final/release_tools/scan_hcl_changes.py <<'PYEOF'
+#!/usr/bin/env python3
+import argparse, json, os, re, sys
+
+HCL_RE = re.compile(r"hcl\s*change", re.IGNORECASE)
+CHANGE_RE = re.compile(r"\bchange[ds]?\b", re.IGNORECASE)
+CONTEXT_BEFORE = 2
+CONTEXT_AFTER = 2
+
+def scan_file(path):
+    hits = []
+    try:
+        with open(path, "r", encoding="utf-8", errors="replace") as f:
+            lines = f.readlines()
+    except Exception as e:
+        return [{"error": f"could not read file: {e}"}]
+    for i, line in enumerate(lines):
+        is_hcl = bool(HCL_RE.search(line))
+        is_change = bool(CHANGE_RE.search(line))
+        if not (is_hcl or is_change):
+            continue
+        start = max(0, i - CONTEXT_BEFORE)
+        end = min(len(lines), i + CONTEXT_AFTER + 1)
+        context = "".join(lines[start:end]).rstrip("\n")
+        hits.append({"line_number": i + 1, "line": line.rstrip("\n"),
+                      "matched_hcl_marker": is_hcl, "matched_change_word": is_change,
+                      "context": context})
+    return hits
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("code_dir")
+    ap.add_argument("--out-dir", default=None)
+    args = ap.parse_args()
+    code_dir = os.path.abspath(args.code_dir)
+    if not os.path.isdir(code_dir):
+        print(f"ERROR: not a directory: {code_dir}", file=sys.stderr); sys.exit(1)
+    out_dir = os.path.abspath(args.out_dir) if args.out_dir else os.path.dirname(code_dir)
+    os.makedirs(out_dir, exist_ok=True)
+    report = {"scanned_root": code_dir, "files": [],
+              "summary": {"total_files_scanned": 0, "files_with_hcl_marker": 0,
+                          "files_with_change_word_only": 0, "total_hcl_marker_hits": 0,
+                          "total_change_word_hits": 0}}
+    py_files = []
+    for root, _, files in os.walk(code_dir):
+        for fn in files:
+            if fn.endswith(".py"):
+                py_files.append(os.path.join(root, fn))
+    py_files.sort()
+    for fpath in py_files:
+        rel = os.path.relpath(fpath, code_dir)
+        hits = scan_file(fpath)
+        report["summary"]["total_files_scanned"] += 1
+        if not hits:
+            continue
+        hcl_hits = [h for h in hits if h.get("matched_hcl_marker")]
+        change_only_hits = [h for h in hits if h.get("matched_change_word") and not h.get("matched_hcl_marker")]
+        if hcl_hits:
+            report["summary"]["files_with_hcl_marker"] += 1
+        elif change_only_hits:
+            report["summary"]["files_with_change_word_only"] += 1
+        report["summary"]["total_hcl_marker_hits"] += len(hcl_hits)
+        report["summary"]["total_change_word_hits"] += len(change_only_hits)
+        report["files"].append({"file": rel, "hcl_marker_hits": hcl_hits, "change_word_only_hits": change_only_hits})
+    json_path = os.path.join(out_dir, "hcl_changes_report.json")
+    with open(json_path, "w", encoding="utf-8") as f:
+        json.dump(report, f, indent=2)
+    md_path = os.path.join(out_dir, "hcl_changes_report.md")
+    with open(md_path, "w", encoding="utf-8") as f:
+        f.write("# HCL Change Scan Report\n\n")
+        f.write(f"Scanned root: `{report['scanned_root']}`\n\n")
+        s = report["summary"]
+        f.write("## Summary\n\n")
+        f.write(f"- Total .py files scanned: **{s['total_files_scanned']}**\n")
+        f.write(f"- Files with at least one `HCL Change` marker: **{s['files_with_hcl_marker']}**\n")
+        f.write(f"- Files with only a generic 'change' word (no HCL marker): **{s['files_with_change_word_only']}**\n")
+        f.write(f"- Total `HCL Change` marker hits: **{s['total_hcl_marker_hits']}**\n")
+        f.write(f"- Total generic 'change' word hits (non-HCL): **{s['total_change_word_hits']}**\n\n")
+        if not report["files"]:
+            f.write("No matches found in any file.\n")
+        for entry in report["files"]:
+            f.write(f"## `{entry['file']}`\n\n")
+            if entry["hcl_marker_hits"]:
+                f.write(f"### HCL Change markers ({len(entry['hcl_marker_hits'])})\n\n")
+                for h in entry["hcl_marker_hits"]:
+                    f.write(f"**Line {h['line_number']}:**\n```python\n{h['context']}\n```\n\n")
+            if entry["change_word_only_hits"]:
+                f.write(f"### Other 'change' mentions, no HCL marker ({len(entry['change_word_only_hits'])}) - review these\n\n")
+                for h in entry["change_word_only_hits"]:
+                    f.write(f"**Line {h['line_number']}:**\n```python\n{h['context']}\n```\n\n")
+    print(f"Scanned {report['summary']['total_files_scanned']} .py files under {code_dir}")
+    print(f"  HCL Change marker hits: {report['summary']['total_hcl_marker_hits']} (in {report['summary']['files_with_hcl_marker']} files)")
+    print(f"  Other change word hits: {report['summary']['total_change_word_hits']} (in {report['summary']['files_with_change_word_only']} files)")
+    print(f"JSON report: {json_path}")
+    print(f"Markdown report: {md_path}")
+
+if __name__ == "__main__":
+    main()
+PYEOF
+
+
+
+
+
+
+
+
+
+
+
+
+python ~/workspace_final/release_tools/scan_hcl_changes.py ~/workspace_final/Release2_final/code --out-dir ~/workspace_final/Release2_final/docs
